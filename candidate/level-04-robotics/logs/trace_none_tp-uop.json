@@ -1,0 +1,278 @@
+{
+  "adapter": "fanuc-tp-uop-eip",
+  "trace": [
+    {
+      "seq": 1,
+      "simTimeMs": 0,
+      "source": "ORCH",
+      "dir": "CFG",
+      "message": "Active robot adapter: fanuc-tp-uop-eip (EtherNet/IP (UOP + PR[1] + R[1..3] + DI/DO))"
+    },
+    {
+      "seq": 2,
+      "simTimeMs": 0,
+      "source": "ORCH",
+      "dir": "CMD",
+      "message": "init()"
+    },
+    {
+      "seq": 3,
+      "simTimeMs": 0,
+      "source": "FANUC-TP",
+      "dir": "UOP",
+      "message": "UI[1:IMSTP]=1, UI[2:HOLD]=1, UI[3:SFSPD]=1, UI[5:FAULT_RESET]=pulse, UI[6:START]=1 -> UO[1:CMDENBL]=1, UO[3:PRG_RUN]=1 (ATLAS_MAIN.TP)"
+    },
+    {
+      "seq": 4,
+      "simTimeMs": 0,
+      "source": "PLC-TRACK",
+      "dir": "TX",
+      "message": "HR[100:CMD_ENABLE]=1, HR[101:HOME_REQ]=1"
+    },
+    {
+      "seq": 5,
+      "simTimeMs": 0,
+      "source": "PLC-TRACK",
+      "dir": "RX",
+      "message": "IR[200:READY]=1, IR[201:POS_MM]=0.0, IR[202:IN_POS]=1"
+    },
+    {
+      "seq": 6,
+      "simTimeMs": 0,
+      "source": "MIGATRONIC",
+      "dir": "EIP-TX",
+      "message": "LockPanel=1, Feeder=#1 | bytes=[02 00 00 00 00 00 00 00 00 00 00 00 00 00 01 00]"
+    },
+    {
+      "seq": 7,
+      "simTimeMs": 0,
+      "source": "MIGATRONIC",
+      "dir": "EIP-RX",
+      "message": "MachineReady=true, Error=E00-00, WaterCooler=true"
+    },
+    {
+      "seq": 8,
+      "simTimeMs": 0,
+      "source": "ORCH",
+      "dir": "CMD",
+      "message": "move_track(A -> 500 mm)"
+    },
+    {
+      "seq": 9,
+      "simTimeMs": 0,
+      "source": "PLC-TRACK",
+      "dir": "TX",
+      "message": "HR[102:TARGET_MM]=500.0, HR[103:MOVE_EXEC]=1"
+    },
+    {
+      "seq": 10,
+      "simTimeMs": 1111,
+      "source": "PLC-TRACK",
+      "dir": "RX",
+      "message": "IR[201:POS_MM]=500.0, IR[202:IN_POS]=1 (1111 ms)"
+    },
+    {
+      "seq": 11,
+      "simTimeMs": 1111,
+      "source": "ORCH",
+      "dir": "CMD",
+      "message": "movel([650,-120,340,180,0,0], speed=250mm/s, frame=WORLD)"
+    },
+    {
+      "seq": 12,
+      "simTimeMs": 1111,
+      "source": "FANUC-TP",
+      "dir": "TX",
+      "message": "Write PR[1]=(WORLD:650.0,-120.0,340.0,180.0,0.0,0.0), R[1]=2(L), R[2]=250mm/s, DO[101:CMD_REQ]=1"
+    },
+    {
+      "seq": 13,
+      "simTimeMs": 1191,
+      "source": "FANUC-TP",
+      "dir": "RX",
+      "message": "DI[101:IN_POS]=1, TCP=[650,-120,340]"
+    },
+    {
+      "seq": 14,
+      "simTimeMs": 1191,
+      "source": "ORCH",
+      "dir": "CMD",
+      "message": "movel([650,-120,220,180,0,0], speed=80mm/s, frame=WORLD)"
+    },
+    {
+      "seq": 15,
+      "simTimeMs": 1191,
+      "source": "FANUC-TP",
+      "dir": "TX",
+      "message": "Write PR[1]=(WORLD:650.0,-120.0,220.0,180.0,0.0,0.0), R[1]=2(L), R[2]=80mm/s, DO[101:CMD_REQ]=1"
+    },
+    {
+      "seq": 16,
+      "simTimeMs": 1271,
+      "source": "FANUC-TP",
+      "dir": "RX",
+      "message": "DI[101:IN_POS]=1, TCP=[650,-120,220]"
+    },
+    {
+      "seq": 17,
+      "simTimeMs": 1271,
+      "source": "ORCH",
+      "dir": "CMD",
+      "message": "weld(P112, 185A, end=[650,120,220])"
+    },
+    {
+      "seq": 18,
+      "simTimeMs": 1271,
+      "source": "MIGATRONIC",
+      "dir": "RECIPE",
+      "message": "P112 Pulse 185A trim=0.4V sim=false -> E00-00"
+    },
+    {
+      "seq": 19,
+      "simTimeMs": 1271,
+      "source": "MIGATRONIC",
+      "dir": "ARC-START",
+      "message": "ArcDetect=true, ProcessActive=true, I=185A, V=21.9V"
+    },
+    {
+      "seq": 20,
+      "simTimeMs": 1271,
+      "source": "FANUC-TP",
+      "dir": "TX",
+      "message": "Write PR[1]=(WORLD:650.0,-60.0,220.0,180.0,0.0,0.0), R[1]=2(L), R[2]=12mm/s, DO[101:CMD_REQ]=1"
+    },
+    {
+      "seq": 21,
+      "simTimeMs": 1351,
+      "source": "FANUC-TP",
+      "dir": "RX",
+      "message": "DI[101:IN_POS]=1, TCP=[650,-60,220]"
+    },
+    {
+      "seq": 22,
+      "simTimeMs": 1351,
+      "source": "ORCH",
+      "dir": "ARC-MON",
+      "message": "Seg 1/4: ArcDetect=true, I=185A, V=21.9V, Err=E00-00"
+    },
+    {
+      "seq": 23,
+      "simTimeMs": 1351,
+      "source": "FANUC-TP",
+      "dir": "TX",
+      "message": "Write PR[1]=(WORLD:650.0,0.0,220.0,180.0,0.0,0.0), R[1]=2(L), R[2]=12mm/s, DO[101:CMD_REQ]=1"
+    },
+    {
+      "seq": 24,
+      "simTimeMs": 1431,
+      "source": "FANUC-TP",
+      "dir": "RX",
+      "message": "DI[101:IN_POS]=1, TCP=[650,0,220]"
+    },
+    {
+      "seq": 25,
+      "simTimeMs": 1431,
+      "source": "ORCH",
+      "dir": "ARC-MON",
+      "message": "Seg 2/4: ArcDetect=true, I=185A, V=21.9V, Err=E00-00"
+    },
+    {
+      "seq": 26,
+      "simTimeMs": 1431,
+      "source": "FANUC-TP",
+      "dir": "TX",
+      "message": "Write PR[1]=(WORLD:650.0,60.0,220.0,180.0,0.0,0.0), R[1]=2(L), R[2]=12mm/s, DO[101:CMD_REQ]=1"
+    },
+    {
+      "seq": 27,
+      "simTimeMs": 1511,
+      "source": "FANUC-TP",
+      "dir": "RX",
+      "message": "DI[101:IN_POS]=1, TCP=[650,60,220]"
+    },
+    {
+      "seq": 28,
+      "simTimeMs": 1511,
+      "source": "ORCH",
+      "dir": "ARC-MON",
+      "message": "Seg 3/4: ArcDetect=true, I=185A, V=21.9V, Err=E00-00"
+    },
+    {
+      "seq": 29,
+      "simTimeMs": 1511,
+      "source": "FANUC-TP",
+      "dir": "TX",
+      "message": "Write PR[1]=(WORLD:650.0,120.0,220.0,180.0,0.0,0.0), R[1]=2(L), R[2]=12mm/s, DO[101:CMD_REQ]=1"
+    },
+    {
+      "seq": 30,
+      "simTimeMs": 1591,
+      "source": "FANUC-TP",
+      "dir": "RX",
+      "message": "DI[101:IN_POS]=1, TCP=[650,120,220]"
+    },
+    {
+      "seq": 31,
+      "simTimeMs": 1591,
+      "source": "ORCH",
+      "dir": "ARC-MON",
+      "message": "Seg 4/4: ArcDetect=true, I=185A, V=21.9V, Err=E00-00"
+    },
+    {
+      "seq": 32,
+      "simTimeMs": 1591,
+      "source": "MIGATRONIC",
+      "dir": "ARC-END",
+      "message": "ArcDetect=false, WireStick=false"
+    },
+    {
+      "seq": 33,
+      "simTimeMs": 1591,
+      "source": "ORCH",
+      "dir": "CMD",
+      "message": "retract()"
+    },
+    {
+      "seq": 34,
+      "simTimeMs": 1591,
+      "source": "FANUC-TP",
+      "dir": "TX",
+      "message": "Execute HOME_RETRACT.TP -> PR[1]=HOME, R[1]=1(J), R[2]=60%"
+    },
+    {
+      "seq": 35,
+      "simTimeMs": 1591,
+      "source": "FANUC-TP",
+      "dir": "TX",
+      "message": "Write PR[1]=(J:0.0,0.0,0.0,0.0,-90.0,0.0), R[1]=1(J), R[2]=60%, DO[101:CMD_REQ]=1"
+    },
+    {
+      "seq": 36,
+      "simTimeMs": 1711,
+      "source": "FANUC-TP",
+      "dir": "RX",
+      "message": "DI[101:IN_POS]=1, UO[4:PAUSED]=0, joints=[0,0,0,0,-90,0]"
+    },
+    {
+      "seq": 37,
+      "simTimeMs": 1711,
+      "source": "ORCH",
+      "dir": "CMD",
+      "message": "move_track(B -> 2200 mm)"
+    },
+    {
+      "seq": 38,
+      "simTimeMs": 1711,
+      "source": "PLC-TRACK",
+      "dir": "TX",
+      "message": "HR[102:TARGET_MM]=2200.0, HR[103:MOVE_EXEC]=1"
+    },
+    {
+      "seq": 39,
+      "simTimeMs": 5489,
+      "source": "PLC-TRACK",
+      "dir": "RX",
+      "message": "IR[201:POS_MM]=2200.0, IR[202:IN_POS]=1 (3778 ms)"
+    }
+  ]
+}

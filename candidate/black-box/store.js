@@ -1,36 +1,60 @@
 /**
  * PROJECT ATLAS — Persistent Engineering Black Box Store (Level 2)
  *
- * Persists verified workcell facts, debunked claims, and custom engineering
- * records to `candidate/black-box/handover.json` across process restarts.
+ * Dual-environment module (Node.js + Browser):
+ *   - In Node.js: reads/writes `candidate/black-box/handover.json` & `handover.md` on disk.
+ *   - In Browser (Vite dashboard): uses `/api/black-box` without importing Node-only builtins.
  */
-
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const STORE_PATH = path.join(__dirname, 'handover.json');
-const HANDOVER_MD_PATH = path.join(__dirname, 'handover.md');
 
 export const BLACK_BOX_STATUS = {
   implemented: true,
-  storePath: STORE_PATH,
+  storePath: 'candidate/black-box/handover.json',
   message: 'Persistent Black Box handover active (backed by handover.json & handover.md).',
 };
 
+const isNode = typeof process !== 'undefined' && Boolean(process.versions?.node);
+
+async function getNodePaths() {
+  const [{ default: fs }, { default: path }, { fileURLToPath }] = await Promise.all([
+    import('node:fs/promises'),
+    import('node:path'),
+    import('node:url'),
+  ]);
+  const dir = path.dirname(fileURLToPath(import.meta.url));
+  return {
+    fs,
+    storePath: path.join(dir, 'handover.json'),
+    mdPath: path.join(dir, 'handover.md'),
+  };
+}
+
 async function readStore() {
-  const raw = await fs.readFile(STORE_PATH, 'utf8');
-  return JSON.parse(raw);
+  if (isNode) {
+    const { fs, storePath } = await getNodePaths();
+    const raw = await fs.readFile(storePath, 'utf8');
+    return JSON.parse(raw);
+  }
+  const res = await fetch('/api/black-box');
+  const json = await res.json();
+  return json.data || { verifiedFacts: [], outdatedOrFalseClaims: [], customEntries: [], nextActions: [] };
 }
 
 async function writeStore(data) {
   data.updatedAt = new Date().toISOString();
-  await fs.writeFile(STORE_PATH, JSON.stringify(data, null, 2) + '\n', 'utf8');
+  if (isNode) {
+    const { fs, storePath } = await getNodePaths();
+    await fs.writeFile(storePath, JSON.stringify(data, null, 2) + '\n', 'utf8');
+    return;
+  }
+  await fetch('/api/black-box', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
 }
 
 /**
- * Save a contextual engineering record persistently to handover.json.
+ * Save a contextual engineering record persistently.
  * @param {object} entry
  */
 export async function saveEntry(entry) {
@@ -38,6 +62,7 @@ export async function saveEntry(entry) {
     return { ok: false, implemented: true, message: 'saveEntry requires an object.' };
   }
   const store = await readStore();
+  if (!Array.isArray(store.customEntries)) store.customEntries = [];
   const record = {
     id: entry.id || `CUSTOM-${store.customEntries.length + 1}`,
     savedAt: new Date().toISOString(),
@@ -54,9 +79,9 @@ export async function saveEntry(entry) {
 export async function listEntries() {
   const store = await readStore();
   const entries = [
-    ...store.verifiedFacts.map((e) => ({ category: 'verified', ...e })),
-    ...store.outdatedOrFalseClaims.map((e) => ({ category: 'debunked', ...e })),
-    ...store.customEntries.map((e) => ({ category: 'custom', ...e })),
+    ...(store.verifiedFacts || []).map((e) => ({ category: 'verified', ...e })),
+    ...(store.outdatedOrFalseClaims || []).map((e) => ({ category: 'debunked', ...e })),
+    ...(store.customEntries || []).map((e) => ({ category: 'custom', ...e })),
   ];
   return { ok: true, implemented: true, count: entries.length, entries };
 }
@@ -86,19 +111,21 @@ export async function queryEntries(query = {}) {
  * Generate a concise shift-handover summary for a fresh engineering / AI agent session.
  */
 export async function exportHandover() {
-  const [store, markdown] = await Promise.all([
-    readStore(),
-    fs.readFile(HANDOVER_MD_PATH, 'utf8'),
-  ]);
+  const store = await readStore();
+  let markdown = '';
+  if (isNode) {
+    const { fs, mdPath } = await getNodePaths();
+    markdown = await fs.readFile(mdPath, 'utf8');
+  }
   return {
     ok: true,
     implemented: true,
     workcell: store.workcell,
     updatedAt: store.updatedAt,
-    verifiedCount: store.verifiedFacts.length,
-    debunkedCount: store.outdatedOrFalseClaims.length,
-    customCount: store.customEntries.length,
-    nextActions: store.nextActions,
+    verifiedCount: (store.verifiedFacts || []).length,
+    debunkedCount: (store.outdatedOrFalseClaims || []).length,
+    customCount: (store.customEntries || []).length,
+    nextActions: store.nextActions || [],
     markdown,
   };
 }

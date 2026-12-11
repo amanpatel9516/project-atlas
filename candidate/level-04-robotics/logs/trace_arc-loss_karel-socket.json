@@ -1,0 +1,222 @@
+{
+  "adapter": "fanuc-karel-socket",
+  "trace": [
+    {
+      "seq": 1,
+      "simTimeMs": 0,
+      "source": "ORCH",
+      "dir": "CFG",
+      "message": "Active robot adapter: fanuc-karel-socket (TCP/IP Socket Messaging (KAREL ATLAS_SRV.PC, Port 59002))"
+    },
+    {
+      "seq": 2,
+      "simTimeMs": 0,
+      "source": "ORCH",
+      "dir": "CMD",
+      "message": "init()"
+    },
+    {
+      "seq": 3,
+      "simTimeMs": 0,
+      "source": "FANUC-KAREL",
+      "dir": "TCP-TX",
+      "message": "{\"seq\":1,\"cmd\":\"INIT_SERVOS\",\"frame\":\"WORLD\"}"
+    },
+    {
+      "seq": 4,
+      "simTimeMs": 0,
+      "source": "FANUC-KAREL",
+      "dir": "TCP-RX",
+      "message": "{\"seq\":1,\"status\":\"READY\",\"model\":\"FANUC ARC Mate 100iD / R-30iB Plus\"}"
+    },
+    {
+      "seq": 5,
+      "simTimeMs": 0,
+      "source": "PLC-TRACK",
+      "dir": "TX",
+      "message": "HR[100:CMD_ENABLE]=1, HR[101:HOME_REQ]=1"
+    },
+    {
+      "seq": 6,
+      "simTimeMs": 0,
+      "source": "PLC-TRACK",
+      "dir": "RX",
+      "message": "IR[200:READY]=1, IR[201:POS_MM]=0.0, IR[202:IN_POS]=1"
+    },
+    {
+      "seq": 7,
+      "simTimeMs": 0,
+      "source": "MIGATRONIC",
+      "dir": "EIP-TX",
+      "message": "LockPanel=1, Feeder=#1 | bytes=[02 00 00 00 00 00 00 00 00 00 00 00 00 00 01 00]"
+    },
+    {
+      "seq": 8,
+      "simTimeMs": 0,
+      "source": "MIGATRONIC",
+      "dir": "EIP-RX",
+      "message": "MachineReady=true, Error=E00-00, WaterCooler=true"
+    },
+    {
+      "seq": 9,
+      "simTimeMs": 0,
+      "source": "ORCH",
+      "dir": "CMD",
+      "message": "move_track(A -> 500 mm)"
+    },
+    {
+      "seq": 10,
+      "simTimeMs": 0,
+      "source": "PLC-TRACK",
+      "dir": "TX",
+      "message": "HR[102:TARGET_MM]=500.0, HR[103:MOVE_EXEC]=1"
+    },
+    {
+      "seq": 11,
+      "simTimeMs": 1111,
+      "source": "PLC-TRACK",
+      "dir": "RX",
+      "message": "IR[201:POS_MM]=500.0, IR[202:IN_POS]=1 (1111 ms)"
+    },
+    {
+      "seq": 12,
+      "simTimeMs": 1111,
+      "source": "ORCH",
+      "dir": "CMD",
+      "message": "movel([650,-120,340,180,0,0], speed=250mm/s, frame=WORLD)"
+    },
+    {
+      "seq": 13,
+      "simTimeMs": 1111,
+      "source": "FANUC-KAREL",
+      "dir": "TCP-TX",
+      "message": "{\"seq\":2,\"cmd\":\"MOVEL\",\"frame\":\"WORLD\",\"poseMmDeg\":[650,-120,340,180,0,0],\"speedMmPerSec\":250}"
+    },
+    {
+      "seq": 14,
+      "simTimeMs": 1191,
+      "source": "FANUC-KAREL",
+      "dir": "TCP-RX",
+      "message": "{\"seq\":2,\"status\":\"DONE\",\"tcp\":[650,-120,340]}"
+    },
+    {
+      "seq": 15,
+      "simTimeMs": 1191,
+      "source": "ORCH",
+      "dir": "CMD",
+      "message": "movel([650,-120,220,180,0,0], speed=80mm/s, frame=WORLD)"
+    },
+    {
+      "seq": 16,
+      "simTimeMs": 1191,
+      "source": "FANUC-KAREL",
+      "dir": "TCP-TX",
+      "message": "{\"seq\":3,\"cmd\":\"MOVEL\",\"frame\":\"WORLD\",\"poseMmDeg\":[650,-120,220,180,0,0],\"speedMmPerSec\":80}"
+    },
+    {
+      "seq": 17,
+      "simTimeMs": 1271,
+      "source": "FANUC-KAREL",
+      "dir": "TCP-RX",
+      "message": "{\"seq\":3,\"status\":\"DONE\",\"tcp\":[650,-120,220]}"
+    },
+    {
+      "seq": 18,
+      "simTimeMs": 1271,
+      "source": "ORCH",
+      "dir": "CMD",
+      "message": "weld(P112, 185A, end=[650,120,220])"
+    },
+    {
+      "seq": 19,
+      "simTimeMs": 1271,
+      "source": "MIGATRONIC",
+      "dir": "RECIPE",
+      "message": "P112 Pulse 185A trim=0.4V sim=false -> E00-00"
+    },
+    {
+      "seq": 20,
+      "simTimeMs": 1271,
+      "source": "MIGATRONIC",
+      "dir": "ARC-START",
+      "message": "ArcDetect=true, ProcessActive=true, I=185A, V=21.9V"
+    },
+    {
+      "seq": 21,
+      "simTimeMs": 1271,
+      "source": "FANUC-KAREL",
+      "dir": "TCP-TX",
+      "message": "{\"seq\":4,\"cmd\":\"MOVEL\",\"frame\":\"WORLD\",\"poseMmDeg\":[650,-60,220,180,0,0],\"speedMmPerSec\":12}"
+    },
+    {
+      "seq": 22,
+      "simTimeMs": 1351,
+      "source": "FANUC-KAREL",
+      "dir": "TCP-RX",
+      "message": "{\"seq\":4,\"status\":\"DONE\",\"tcp\":[650,-60,220]}"
+    },
+    {
+      "seq": 23,
+      "simTimeMs": 1351,
+      "source": "ORCH",
+      "dir": "ARC-MON",
+      "message": "Seg 1/4: ArcDetect=true, I=185A, V=21.9V, Err=E00-00"
+    },
+    {
+      "seq": 24,
+      "simTimeMs": 1351,
+      "source": "FANUC-KAREL",
+      "dir": "TCP-TX",
+      "message": "{\"seq\":5,\"cmd\":\"MOVEL\",\"frame\":\"WORLD\",\"poseMmDeg\":[650,0,220,180,0,0],\"speedMmPerSec\":12}"
+    },
+    {
+      "seq": 25,
+      "simTimeMs": 1431,
+      "source": "FANUC-KAREL",
+      "dir": "TCP-RX",
+      "message": "{\"seq\":5,\"status\":\"DONE\",\"tcp\":[650,0,220]}"
+    },
+    {
+      "seq": 26,
+      "simTimeMs": 1431,
+      "source": "ORCH",
+      "dir": "ARC-MON",
+      "message": "Seg 2/4: ArcDetect=true, I=185A, V=21.9V, Err=E00-00"
+    },
+    {
+      "seq": 27,
+      "simTimeMs": 1431,
+      "source": "FANUC-KAREL",
+      "dir": "TCP-TX",
+      "message": "{\"seq\":6,\"cmd\":\"MOVEL\",\"frame\":\"WORLD\",\"poseMmDeg\":[650,60,220,180,0,0],\"speedMmPerSec\":12}"
+    },
+    {
+      "seq": 28,
+      "simTimeMs": 1511,
+      "source": "FANUC-KAREL",
+      "dir": "TCP-RX",
+      "message": "{\"seq\":6,\"status\":\"DONE\",\"tcp\":[650,60,220]}"
+    },
+    {
+      "seq": 29,
+      "simTimeMs": 1511,
+      "source": "ORCH",
+      "dir": "ARC-MON",
+      "message": "Seg 3/4: ArcDetect=false, I=0A, V=0V, Err=E03-11"
+    },
+    {
+      "seq": 30,
+      "simTimeMs": 1511,
+      "source": "FANUC-KAREL",
+      "dir": "TCP-TX",
+      "message": "{\"seq\":7,\"cmd\":\"HOLD\"}"
+    },
+    {
+      "seq": 31,
+      "simTimeMs": 1511,
+      "source": "MIGATRONIC",
+      "dir": "QUICK-STOP",
+      "message": "QuickStop asserted -> E03-11"
+    }
+  ]
+}
