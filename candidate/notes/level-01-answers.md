@@ -1,0 +1,13 @@
+# Level 1 Engineering Questionnaire — Answers
+
+1. **Language & Routing Approach**:
+   I chose **JavaScript** (`mode: "js-module"` in `candidate/atlas.config.json`) so the same pure ES module controller (`candidate/controller/missionController.js` + `candidate/strategies/motionPlanner.js`) runs identically in both the headless CLI evaluator and the browser 3D dashboard. The planner reads `env.workspace`, `env.obstacles`, `env.objects`, and `env.destination` dynamically, solves all collision-free IK branches (`solveIK` + `checkCollision`), runs lazy-edge Dijkstra over dynamically generated overhead/radial/polar detour waypoints, and falls back to a deterministic seeded 6D joint-space RRT-Connect with greedy path shortcutting for complex obstacle layouts.
+
+2. **Physical Limits & Swept Collisions**:
+   Swept collision checking including the **carried `0.07 × 0.07 × 0.08 m` Energy Module** and multi-branch IK selection mattered most. Planning the carry trajectory *after* `closeGripper()` succeeds ensures `checkCollision({ fromJoints, toJoints })` accounts for the carried box geometry across every intermediate step, while evaluating `allSolutions` from `solveIK` lets the planner pick an elbow/wrist branch that clears tall columns or inner racks without hitting joint limits.
+
+3. **Fault & Uncertainty Recovery**:
+   In `soak_test_fault`, `graspWithRecovery()` checks both `closeGripper().ok` and `inspectGripper().data.holdingObjectId`: on `GRIPPER_SLIP_FAULT`, it calls `openGripper()`, re-reads `getObjectPose('EM-01')`, re-aligns only if the target shifted beyond `0.5 mm`, and retries cleanly. To handle `±10 mm` bounded sensor uncertainty without adding XY bias, `readObjectPoseRobust()` averages 5 zero-cost `getObjectPose()` samples (and circular-averages `yaw`), keeping grasp and placement errors well inside the `32 mm` grasp and `25 mm` destination tolerances.
+
+4. **Custom Scenario & Verification**:
+   I added `candidate/experiments/custom_dual_obstacle_fault.json`, which combines an inner equipment rack, a tall vertical cylinder column, shifted stations, a rotated module, `±10 mm` sensor noise, and a transient gripper slip fault (`pass`, `0` collisions, `6.7 mm` placement error). An obstacle layout that could still challenge the planner is a narrow enclosed tunnel where only a single tight joint-space corridor exists and the 280-iteration RRT-Connect budget might need more samples; I directly verified `soak_test_fault` across 10 independent seeds (`npm run benchmark -- --scenario soak_test_fault --runs 10`, `10/10` pass) and inspected the exact `simTime` and `closeGripper` logs myself.

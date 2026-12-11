@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "1.0.0",
+  "workcell": "ATLAS-6R Cell 04",
+  "updatedAt": "2026-12-11T06:40:00Z",
+  "verifiedFacts": [
+    {
+      "id": "VF-01",
+      "topic": "Robot speedScale limit",
+      "fact": "Valid speedScale range is [0.05, 1.0] (default 0.7). Values > 1.0 fail with SPEED_LIMIT_EXCEEDED.",
+      "citations": ["packages/robot-model/index.js#timing", "docs/API_AND_ROBOT.md"]
+    },
+    {
+      "id": "VF-02",
+      "topic": "Move command overhead & gripper actuation",
+      "fact": "Every move command incurs 0.15 s fixed dispatch/settle overhead; openGripper/closeGripper take 0.35 s each.",
+      "citations": ["packages/robot-model/index.js#timing", "packages/robot-model/index.js#gripper"]
+    },
+    {
+      "id": "VF-03",
+      "topic": "Tool offset & carried-object collision envelope",
+      "fact": "dTool = 0.14 m from wrist center to TCP. EM-01 is 0.07 x 0.07 x 0.08 m, and swept collision checking includes all arm links, gripper body (r=0.034 m), and the carried EM-01 OBB (+/-0.04 m Z from TCP).",
+      "citations": ["packages/robot-model/index.js#dimensions", "packages/collision-engine/index.js", "01_shift_alpha_log.md"]
+    },
+    {
+      "id": "VF-04",
+      "topic": "Grasp envelope & safe release height",
+      "fact": "Grasping requires TCP within <= 32 mm XY (graspRadiusXY=0.032 m) and <= 28 mm Z (graspToleranceZ=0.028 m), pointing downward (cos >= 0.94). Releasing > 45 mm above destination surface triggers UNSAFE_DROP_HEIGHT.",
+      "citations": ["packages/robot-model/index.js#gripper", "packages/simulation-engine/index.js", "01_shift_alpha_log.md"]
+    },
+    {
+      "id": "VF-05",
+      "topic": "IK branch continuity via seedJoints",
+      "fact": "solveIK sorts all valid analytical branches by jointSpaceDistance(branch, seedJoints). Always pass current joints as seedJoints to avoid ~180 deg wrist/forearm flips.",
+      "citations": ["REC-03 (03_experiment_ik_flip.md)", "packages/kinematics/index.js"]
+    },
+    {
+      "id": "VF-06",
+      "topic": "Upgraded central barrier & shifted Station B",
+      "fact": "Per MC-412, central barrier height was upgraded from 0.28 m to 0.42 m (obstacle_barrier, soak_test_fault), and Station B shifted +40 mm in +Y (y = 0.38 m in soak_test_fault).",
+      "citations": ["MC-412 (04_maintenance_change_order.txt)", "scenarios/public/obstacle_barrier.json", "scenarios/public/soak_test_fault.json"]
+    },
+    {
+      "id": "VF-07",
+      "topic": "Bounded sensor noise & transient gripper slip fault",
+      "fact": "Unheld object scans have bounded XY noise (<= 10 mm in soak_test_fault, <= 12 mm noted in MC-412), which fits inside 32 mm graspRadiusXY and 25 mm destination tolerance if no extra XY bias is added. First-attempt closeGripper() can fail with GRIPPER_SLIP_FAULT; openGripper() + retry succeeds cleanly.",
+      "citations": ["MC-412 (04_maintenance_change_order.txt)", "REC-06 (06_raw_fault_trace.json)", "scenarios/public/soak_test_fault.json"]
+    }
+  ],
+  "outdatedOrFalseClaims": [
+    {
+      "id": "DEBUNK-01",
+      "claim": "baffle_main is 0.28 m tall, so lifting TCP to z = 0.36 m always clears any central barrier.",
+      "status": "OUTDATED",
+      "truth": "MC-412 upgraded the central barrier to 0.42 m, and obstacle_pillar_shifted has a 0.88 m tall column. Fixed z = 0.36 m clearance fails; controllers must read env.obstacles dynamically.",
+      "citations": ["01_shift_alpha_log.md", "MC-412 (04_maintenance_change_order.txt)", "scenarios/public/obstacle_pillar_shifted.json"]
+    },
+    {
+      "id": "DEBUNK-02",
+      "claim": "Safe maximum speedScale is 0.80 — do not exceed 0.80 or the engine rejects commands.",
+      "status": "FALSE / CONTRADICTED",
+      "truth": "speedScale = 1.2 failed in REC-02 only because timing.maxSpeedScale is 1.0 (not 0.80). speedScale up to 1.0 is valid and safe.",
+      "citations": ["REC-02 (02_experiment_speed_cap.json)", "05_shift_beta_contradiction.md", "packages/robot-model/index.js#timing"]
+    },
+    {
+      "id": "DEBUNK-03",
+      "claim": "Station A closeGripper() failure was caused by IK inaccuracy and requires rewriting packages/kinematics/index.js.",
+      "status": "FALSE / MISDIAGNOSED",
+      "truth": "REC-06 trace proves moveToPose landed at dXY = 9.4 mm (well inside 32 mm graspRadiusXY). Failure was transient GRIPPER_SLIP_FAULT; openGripper() + retry succeeded on attempt #2. Also packages/ is protected.",
+      "citations": ["05_shift_beta_contradiction.md", "REC-06 (06_raw_fault_trace.json)"]
+    }
+  ],
+  "keyFiles": [
+    { "path": "candidate/controller/missionController.js", "role": "Main ATLAS-6R pick-and-place mission controller" },
+    { "path": "candidate/strategies/motionPlanner.js", "role": "Dynamic 3D collision-free Dijkstra + RRT-Connect planner" },
+    { "path": "candidate/atlas.config.json", "role": "Selects js-module vs command runner mode" },
+    { "path": "packages/robot-model/index.js", "role": "Authoritative limits, dimensions, timing, and gripper constants (read-only)" },
+    { "path": "packages/kinematics/index.js", "role": "Analytical 6-DOF IK/FK solver (read-only)" },
+    { "path": "packages/simulation-engine/index.js", "role": "Deterministic physics, noise, and fault injection engine (read-only)" }
+  ],
+  "nextActions": [
+    "Keep missionController.js dynamic (read env.objects, env.destination, env.obstacles; never hardcode poses or heights).",
+    "Use speedScale up to 1.0 for transit moves (since maxSpeedScale = 1.0, debunking the 0.80 rumor) while keeping 100% collision-free paths.",
+    "Minimize moveCommandCount (0.15 s overhead each) and totalJointMovement via direct/mid-corridor routing and tighter safe hover clearances.",
+    "Verify all 6 scenarios (including efficiency_corridor and soak_test_fault) against candidate/experiments/baseline_metrics.json."
+  ],
+  "customEntries": []
+}
